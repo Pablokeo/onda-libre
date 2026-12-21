@@ -94,6 +94,29 @@ await check('favorita: aparece en Favoritas y sobrevive a recarga', async () => 
   await page.locator('#favorites .card', { hasText: 'Radio Prueba Uno' }).waitFor({ timeout: 5000 });
 });
 
+await check('ocultar: desaparece de resultados y favoritas, y se puede recuperar', async () => {
+  await cards().filter({ hasText: 'Radio Prueba Uno' }).getByRole('button', { name: /^Ocultar/ }).click();
+  assert.equal(await cards().filter({ hasText: 'Radio Prueba Uno' }).count(), 0);
+  assert.equal(await page.locator('#favorites .card', { hasText: 'Radio Prueba Uno' }).count(), 0);
+  await page.locator('#hidden-box summary', { hasText: '(1)' }).waitFor({ timeout: 2000 });
+  await page.reload();
+  await cards().first().waitFor({ timeout: 5000 });
+  assert.equal(await cards().filter({ hasText: 'Radio Prueba Uno' }).count(), 0);
+  await page.locator('#hidden-box summary').click();
+  await page.getByRole('button', { name: 'Mostrar Radio Prueba Uno' }).click();
+  await cards().filter({ hasText: 'Radio Prueba Uno' }).waitFor({ timeout: 3000 });
+  await page.locator('#favorites .card', { hasText: 'Radio Prueba Uno' }).waitFor({ timeout: 2000 });
+  assert.equal(await page.locator('#hidden-box').isHidden(), true);
+});
+
+await check('ocultar: también funciona en Mis emisoras', async () => {
+  await page.locator('#mine .card', { hasText: 'Canal Fiesta Radio' }).getByRole('button', { name: /^Ocultar/ }).click();
+  assert.equal(await page.locator('#mine .card', { hasText: 'Canal Fiesta Radio' }).count(), 0);
+  await page.$eval('#hidden-box', (d) => { d.open = true; });
+  await page.getByRole('button', { name: 'Mostrar Canal Fiesta Radio' }).click();
+  await page.locator('#mine .card', { hasText: 'Canal Fiesta Radio' }).waitFor({ timeout: 2000 });
+});
+
 await check('reproducir: la barra muestra la emisora y estado En directo', async () => {
   await cards().filter({ hasText: 'Radio Prueba Uno' }).getByRole('button', { name: /escuchar/i }).click();
   await page.locator('#now-name', { hasText: 'Radio Prueba Uno' }).waitFor({ timeout: 3000 });

@@ -141,3 +141,30 @@ test('buildSearchUrl: pide más resultados para filtrar y, sin país, solo espa�
   const mundo = new URL(buildSearchUrl({ countrycode: '' }));
   assert.equal(mundo.searchParams.get('language'), 'spanish');
 });
+
+test('ocultas: hide, isHidden, getHidden y unhide', () => {
+  const s = createStore(memStorage());
+  assert.equal(s.isHidden('id1'), false);
+  s.hide(st(1)); s.hide(st(2)); s.hide(st(1));
+  assert.equal(s.isHidden('id1'), true);
+  assert.deepEqual(s.getHidden().map(x => x.id), ['id2', 'id1']);
+  s.unhide('id1');
+  assert.equal(s.isHidden('id1'), false);
+  assert.deepEqual(s.getHidden().map(x => x.id), ['id2']);
+});
+
+test('ocultas: persisten y guardan solo id y nombre', () => {
+  const mem = memStorage();
+  createStore(mem).hide(st(3));
+  const again = createStore(mem);
+  assert.equal(again.isHidden('id3'), true);
+  assert.deepEqual(again.getHidden(), [{ id: 'id3', name: 'Radio 3' }]);
+});
+
+test('ocultas: toleran storage que lanza', () => {
+  const bad = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } };
+  const s = createStore(bad);
+  assert.doesNotThrow(() => s.hide(st(1)));
+  assert.equal(s.isHidden('id1'), true);
+  assert.doesNotThrow(() => s.unhide('id1'));
+});

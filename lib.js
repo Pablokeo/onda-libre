@@ -94,7 +94,7 @@ export function normalizeStation(raw) {
   };
 }
 
-const KEYS = { fav: 'ondalibre.favoritas', rec: 'ondalibre.recientes' };
+const KEYS = { fav: 'ondalibre.favoritas', rec: 'ondalibre.recientes', hidden: 'ondalibre.ocultas' };
 const MAX_RECENTS = 10;
 
 export function createStore(storage) {
@@ -111,6 +111,7 @@ export function createStore(storage) {
   };
   let favs = read(KEYS.fav);
   let recents = read(KEYS.rec);
+  let hidden = read(KEYS.hidden);
 
   return {
     getFavorites: () => [...favs],
@@ -125,6 +126,18 @@ export function createStore(storage) {
     pushRecent(station) {
       recents = [station, ...recents.filter((s) => s.id !== station.id)].slice(0, MAX_RECENTS);
       write(KEYS.rec, recents);
+    },
+    // Ocultas: se guardan solo id y nombre (para poder recuperarlas).
+    getHidden: () => [...hidden],
+    isHidden: (id) => hidden.some((s) => s.id === id),
+    hide(station) {
+      if (hidden.some((s) => s.id === station.id)) return;
+      hidden = [{ id: station.id, name: station.name }, ...hidden];
+      write(KEYS.hidden, hidden);
+    },
+    unhide(id) {
+      hidden = hidden.filter((s) => s.id !== id);
+      write(KEYS.hidden, hidden);
     },
   };
 }
