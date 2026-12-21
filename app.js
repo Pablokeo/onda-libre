@@ -1,5 +1,5 @@
 // Interfaz de Pablokeo Radio.
-import { API_BASES, MY_STATIONS, SHOW_LIMIT, buildSearchUrl, normalizeStation, CATEGORIES, createStore } from './lib.js';
+import { API_BASES, SHOW_LIMIT, buildSearchUrl, normalizeStation, CATEGORIES, createStore } from './lib.js';
 import { createPlayer } from './player.js';
 
 const $ = (id) => document.getElementById(id);
@@ -124,9 +124,6 @@ function renderResults(stations) {
 }
 
 function renderLists() {
-  const mine = visible(MY_STATIONS);
-  $('mine').closest('section').hidden = !mine.length;
-  $('mine').replaceChildren(...mine.map(card));
   const favs = visible(store.getFavorites());
   $('favorites').replaceChildren(...(favs.length ? favs.map(card)
     : [el('p', { className: 'hint', textContent: 'Toca ☆ en una emisora para guardarla aquí.' })]));

@@ -73,11 +73,10 @@ await check('nombre: Pablokeo Radio en título, cabecera y manifest', async () =
   assert.ok(m.short_name.length <= 12, m.short_name);
 });
 
-await check('Mis emisoras: Onda Cero Madrid y Canal Fiesta Radio arriba', async () => {
-  await page.locator('#mine .card', { hasText: 'Onda Cero Madrid' }).waitFor({ timeout: 5000 });
-  await page.locator('#mine .card', { hasText: 'Canal Fiesta Radio' }).waitFor({ timeout: 2000 });
-  const ids = await page.$$eval('main section', (els) => els.map((e) => e.querySelector('h2')?.textContent));
-  assert.equal(ids[0], 'Mis emisoras');
+await check('sin apartado Mis emisoras', async () => {
+  assert.equal(await page.locator('#mine').count(), 0);
+  const titles = await page.$$eval('main h2', (els) => els.map((e) => e.textContent));
+  assert.ok(!titles.includes('Mis emisoras'), titles.join(','));
 });
 
 await check('carga y muestra 3 tarjetas (descarta la http)', async () => {
@@ -115,14 +114,6 @@ await check('ocultar: desaparece de resultados y favoritas, y se puede recuperar
   await cards().filter({ hasText: 'Radio Prueba Uno' }).waitFor({ timeout: 3000 });
   await page.locator('#favorites .card', { hasText: 'Radio Prueba Uno' }).waitFor({ timeout: 2000 });
   assert.equal(await page.locator('#hidden-box').isHidden(), true);
-});
-
-await check('ocultar: también funciona en Mis emisoras', async () => {
-  await page.locator('#mine .card', { hasText: 'Canal Fiesta Radio' }).getByRole('button', { name: /^Ocultar/ }).click();
-  assert.equal(await page.locator('#mine .card', { hasText: 'Canal Fiesta Radio' }).count(), 0);
-  await page.$eval('#hidden-box', (d) => { d.open = true; });
-  await page.getByRole('button', { name: 'Mostrar Canal Fiesta Radio' }).click();
-  await page.locator('#mine .card', { hasText: 'Canal Fiesta Radio' }).waitFor({ timeout: 2000 });
 });
 
 await check('reproducir: la barra muestra la emisora y estado En directo', async () => {

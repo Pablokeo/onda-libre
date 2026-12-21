@@ -4,9 +4,7 @@ Radio en directo por internet: busca emisoras, guárdalas en favoritas, mira las
 
 Las emisoras salen del directorio público y gratuito [Radio Browser](https://www.radio-browser.info/). La app no guarda audio ni datos tuyos fuera de tu dispositivo: las favoritas y las recientes se quedan en tu navegador.
 
-## Mis emisoras
-
-Arriba del todo salen siempre tus emisoras fijas (ahora: Onda Cero Madrid y Canal Fiesta Radio). Para cambiarlas, edita la lista `MY_STATIONS` en `lib.js`.
+## Emisoras en formato HLS
 
 Algunas emisoras (como Onda Cero) emiten en formato HLS (`.m3u8`). Safari lo reproduce solo; en Chrome y otros navegadores la app carga automáticamente un pequeño reproductor (hls.js) la primera vez que haga falta.
 
@@ -16,7 +14,7 @@ La app muestra solo emisoras en español: las marcadas en el directorio como esp
 
 ## Ocultar emisoras
 
-Cada emisora tiene un botón 🚫 para ocultarla: deja de salir en búsquedas, categorías, Mis emisoras, Favoritas y Recientes. Abajo del todo, en "Emisoras ocultas", puedes volver a mostrarlas. Se guardan en tu dispositivo.
+Cada emisora tiene un botón 🚫 para ocultarla: deja de salir en búsquedas, categorías, Favoritas y Recientes. Abajo del todo, en "Emisoras ocultas", puedes volver a mostrarlas. Se guardan en tu dispositivo.
 
 ## Probarla en tu ordenador
 

@@ -1,5 +1,5 @@
 // Guarda solo la "carcasa" de la app para que abra rápido; nunca la API ni el audio.
-const CACHE = 'onda-libre-v6';
+const CACHE = 'onda-libre-v7';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'lib.js', 'player.js', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
