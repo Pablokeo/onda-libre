@@ -1,5 +1,5 @@
 // Interfaz de Onda Libre.
-import { API_BASES, MY_STATIONS, buildSearchUrl, normalizeStation, CATEGORIES, createStore } from './lib.js';
+import { API_BASES, MY_STATIONS, SHOW_LIMIT, buildSearchUrl, normalizeStation, CATEGORIES, createStore } from './lib.js';
 import { createPlayer } from './player.js';
 
 const $ = (id) => document.getElementById(id);
@@ -148,7 +148,8 @@ async function search(query = {}) {
     const data = await fetchFromAnyServer(query, signal);
     const seen = new Set();
     const list = (Array.isArray(data) ? data : []).map(normalizeStation)
-      .filter((s) => s && !seen.has(s.id) && seen.add(s.id));
+      .filter((s) => s && !seen.has(s.id) && seen.add(s.id))
+      .slice(0, SHOW_LIMIT);
     renderResults(list);
   } catch (e) {
     if (e.name === 'AbortError') return;

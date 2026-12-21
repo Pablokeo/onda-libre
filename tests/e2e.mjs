@@ -32,9 +32,10 @@ function silentWav(seconds = 30) {
 const WAV = silentWav();
 
 const STATIONS = [
-  { stationuuid: 'u1', name: 'Radio Prueba Uno', url_resolved: 'https://stream.test/ok1', favicon: '', country: 'Spain', tags: 'news,talk', codec: 'MP3', bitrate: 128 },
-  { stationuuid: 'u2', name: '<b>Test</b>', url_resolved: 'https://stream.test/ok2', favicon: '', country: 'Spain', tags: 'music', codec: 'MP3', bitrate: 128 },
-  { stationuuid: 'u3', name: 'Radio Rota', url_resolved: 'https://stream.test/bad', favicon: '', country: 'Spain', tags: '', codec: 'MP3', bitrate: 64 },
+  { stationuuid: 'u1', name: 'Radio Prueba Uno', countrycode: 'ES', language: 'spanish', url_resolved: 'https://stream.test/ok1', favicon: '', country: 'Spain', tags: 'news,talk', codec: 'MP3', bitrate: 128 },
+  { stationuuid: 'u2', name: '<b>Test</b>', countrycode: 'ES', language: 'spanish', url_resolved: 'https://stream.test/ok2', favicon: '', country: 'Spain', tags: 'music', codec: 'MP3', bitrate: 128 },
+  { stationuuid: 'u3', name: 'Radio Rota', countrycode: 'ES', language: 'spanish', url_resolved: 'https://stream.test/bad', favicon: '', country: 'Spain', tags: '', codec: 'MP3', bitrate: 64 },
+  { stationuuid: 'u5', name: 'Radio Anglesa', url_resolved: 'https://stream.test/ok5', favicon: '', country: 'Spain', countrycode: 'ES', language: 'english', tags: '', codec: 'MP3', bitrate: 128 },
   { stationuuid: 'u4', name: 'Radio Insegura', url_resolved: 'http://stream.test/http', favicon: '', country: 'Spain', tags: '', codec: 'MP3', bitrate: 64 },
 ];
 
@@ -74,6 +75,10 @@ await check('Mis emisoras: Onda Cero Madrid y Canal Fiesta Radio arriba', async 
 await check('carga y muestra 3 tarjetas (descarta la http)', async () => {
   await cards().first().waitFor({ timeout: 5000 });
   assert.equal(await cards().count(), 3);
+});
+
+await check('idioma: no muestra emisoras en otros idiomas', async () => {
+  assert.equal(await cards().filter({ hasText: 'Radio Anglesa' }).count(), 0);
 });
 
 await check('escapes-names: el nombre con <b> se muestra literal', async () => {

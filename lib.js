@@ -17,11 +17,26 @@ export const CATEGORIES = [
   { id: 'mundo', label: 'Mundo', query: { countrycode: '' } },
 ];
 
-export function buildSearchUrl({ text = '', countrycode = 'ES', tag = '', limit = 40 } = {}, base = API_BASE) {
+// Cuántas emisoras se muestran y cuántas se piden (de más, para poder filtrar por idioma).
+export const SHOW_LIMIT = 40;
+const FETCH_LIMIT = 150;
+
+const SPANISH_RE = /spanish|\bspain\b|espa[nñň]ol|castellano/i;
+const SPANISH_COUNTRIES = new Set(['ES', 'MX', 'AR', 'CO', 'CL', 'PE', 'VE', 'EC', 'GT', 'CU', 'BO', 'DO', 'HN', 'PY', 'SV', 'NI', 'CR', 'PA', 'UY', 'PR', 'GQ']);
+
+// En español: marcada como tal (cualquier variante), o sin idioma indicado y de un país hispanohablante.
+export function isSpanishStation({ language = '', countrycode = '' } = {}) {
+  const lang = String(language ?? '').trim();
+  if (lang) return SPANISH_RE.test(lang);
+  return SPANISH_COUNTRIES.has(String(countrycode ?? '').toUpperCase());
+}
+
+export function buildSearchUrl({ text = '', countrycode = 'ES', tag = '', limit = FETCH_LIMIT } = {}, base = API_BASE) {
   const p = new URLSearchParams();
   if (text.trim()) p.set('name', text.trim());
   if (countrycode) p.set('countrycode', countrycode);
   if (tag) p.set('tag', tag);
+  if (!countrycode) p.set('language', 'spanish');
   p.set('hidebroken', 'true');
   p.set('order', 'clickcount');
   p.set('reverse', 'true');
@@ -66,7 +81,7 @@ export function isHls(url) {
 const isHttps = (u) => typeof u === 'string' && u.startsWith('https://');
 
 export function normalizeStation(raw) {
-  if (!raw || !isHttps(raw.url_resolved)) return null;
+  if (!raw || !isHttps(raw.url_resolved) || !isSpanishStation(raw)) return null;
   return {
     id: String(raw.stationuuid ?? raw.url_resolved),
     name: String(raw.name ?? '').trim() || 'Emisora sin nombre',

@@ -10,6 +10,10 @@ Arriba del todo salen siempre tus emisoras fijas (ahora: Onda Cero Madrid y Cana
 
 Algunas emisoras (como Onda Cero) emiten en formato HLS (`.m3u8`). Safari lo reproduce solo; en Chrome y otros navegadores la app carga automáticamente un pequeño reproductor (hls.js) la primera vez que haga falta.
 
+## Solo emisoras en español
+
+La app muestra solo emisoras en español: las marcadas en el directorio como español (en cualquiera de sus variantes) y las que no indican idioma pero son de España o de un país hispanohablante. Las marcadas en otros idiomas (catalán, inglés, euskera, gallego…) no aparecen. La regla está en `isSpanishStation`, en `lib.js`.
+
 ## Probarla en tu ordenador
 
 Hace falta un pequeño servidor local; abrir `index.html` con doble clic no basta, porque el navegador bloquea parte de la app.

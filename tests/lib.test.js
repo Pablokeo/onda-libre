@@ -11,7 +11,7 @@ test('buildSearchUrl incluye texto, país, hidebroken y límite', () => {
   assert.equal(u.searchParams.get('name'), 'cope');
   assert.equal(u.searchParams.get('countrycode'), 'ES');
   assert.equal(u.searchParams.get('hidebroken'), 'true');
-  assert.equal(u.searchParams.get('limit'), '40');
+  assert.equal(u.searchParams.get('limit'), '150');
   assert.equal(u.searchParams.get('order'), 'clickcount');
   assert.equal(u.searchParams.get('reverse'), 'true');
 });
@@ -28,18 +28,22 @@ test('buildSearchUrl codifica símbolos sin romperse', () => {
   assert.equal(u.searchParams.get('name'), '<b>Música & más</b>');
 });
 
+test('normalizeStation descarta emisoras en otros idiomas', () => {
+  assert.equal(normalizeStation({ stationuuid: 'c', name: 'Cat', url_resolved: 'https://x', language: 'catalan', countrycode: 'ES' }), null);
+});
+
 test('normalizeStation descarta streams http', () => {
   assert.equal(normalizeStation({ stationuuid: 'a', name: 'X', url_resolved: 'http://x' }), null);
   assert.equal(normalizeStation({ stationuuid: 'a', name: 'X', url_resolved: '' }), null);
 });
 
 test('normalizeStation normaliza una emisora https', () => {
-  const s = normalizeStation({ stationuuid: 'a1', name: '  Radio Uno ', url_resolved: 'https://x/stream', favicon: 'https://x/f.png', country: 'Spain', tags: 'news, talk ,,', codec: 'MP3', bitrate: 128 });
+  const s = normalizeStation({ stationuuid: 'a1', countrycode: 'ES', name: '  Radio Uno ', url_resolved: 'https://x/stream', favicon: 'https://x/f.png', country: 'Spain', tags: 'news, talk ,,', codec: 'MP3', bitrate: 128 });
   assert.deepEqual(s, { id: 'a1', name: 'Radio Uno', url: 'https://x/stream', favicon: 'https://x/f.png', country: 'Spain', tags: ['news', 'talk'], codec: 'MP3', bitrate: 128 });
 });
 
 test('normalizeStation solo acepta favicon https', () => {
-  const s = normalizeStation({ stationuuid: 'a1', name: 'R', url_resolved: 'https://x', favicon: 'http://x/f.png' });
+  const s = normalizeStation({ stationuuid: 'a1', countrycode: 'ES', name: 'R', url_resolved: 'https://x', favicon: 'http://x/f.png' });
   assert.equal(s.favicon, '');
 });
 
@@ -111,4 +115,29 @@ test('isHls reconoce listas m3u8', async () => {
   assert.equal(isHls('https://x/live/bitrate_1.m3u8'), true);
   assert.equal(isHls('https://x/a.m3u8?token=1'), true);
   assert.equal(isHls('https://x/cfr.mp3'), false);
+});
+
+test('isSpanishStation: acepta variantes de español y rechaza otros idiomas', async () => {
+  const { isSpanishStation } = await import('../lib.js');
+  for (const language of ['spanish', 'spain', 'Spanish,English', 'castellano. español', 'español internacional', 'espaňol', 'espanish', 'catalan,spanish', 'Español'])
+    assert.equal(isSpanishStation({ language, countrycode: 'ES' }), true, language);
+  for (const language of ['catalan', 'english', 'basque', 'galician', 'galego', 'dutch', 'portuguese'])
+    assert.equal(isSpanishStation({ language, countrycode: 'ES' }), false, language);
+});
+
+test('isSpanishStation: sin idioma, solo si el país es hispanohablante', async () => {
+  const { isSpanishStation } = await import('../lib.js');
+  assert.equal(isSpanishStation({ language: '', countrycode: 'ES' }), true);
+  assert.equal(isSpanishStation({ language: '  ', countrycode: 'MX' }), true);
+  assert.equal(isSpanishStation({ language: '', countrycode: 'GB' }), false);
+  assert.equal(isSpanishStation({ countrycode: 'US' }), false);
+  assert.equal(isSpanishStation({}), false);
+});
+
+test('buildSearchUrl: pide más resultados para filtrar y, sin país, solo español', () => {
+  const es = new URL(buildSearchUrl({}));
+  assert.equal(es.searchParams.get('limit'), '150');
+  assert.equal(es.searchParams.has('language'), false);
+  const mundo = new URL(buildSearchUrl({ countrycode: '' }));
+  assert.equal(mundo.searchParams.get('language'), 'spanish');
 });
