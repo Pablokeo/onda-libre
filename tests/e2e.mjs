@@ -1,4 +1,4 @@
-// Prueba de extremo a extremo de Onda Libre con la API y el audio simulados.
+// Prueba de extremo a extremo de Emisiones Pablokeo con la API y el audio simulados.
 // Uso: node tests/e2e.mjs [--shot ruta.png]
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -64,6 +64,14 @@ async function check(name, fn) {
 const cards = () => page.locator('#results .card');
 
 await page.goto(BASE);
+
+await check('nombre: Emisiones Pablokeo en título, cabecera y manifest', async () => {
+  assert.equal(await page.title(), 'Emisiones Pablokeo');
+  assert.equal(await page.locator('h1').textContent(), 'Emisiones Pablokeo');
+  const m = JSON.parse(await readFile(join(ROOT, 'manifest.webmanifest'), 'utf8'));
+  assert.equal(m.name, 'Emisiones Pablokeo');
+  assert.ok(m.short_name.length <= 12, m.short_name);
+});
 
 await check('Mis emisoras: Onda Cero Madrid y Canal Fiesta Radio arriba', async () => {
   await page.locator('#mine .card', { hasText: 'Onda Cero Madrid' }).waitFor({ timeout: 5000 });

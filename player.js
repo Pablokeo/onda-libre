@@ -1,4 +1,4 @@
-// Reproductor de Onda Libre: envuelve un <audio> y el temporizador de apagado.
+// Reproductor de Emisiones Pablokeo: envuelve un <audio> y el temporizador de apagado.
 
 import { isHls } from './lib.js';
 

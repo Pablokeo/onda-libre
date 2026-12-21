@@ -1,4 +1,4 @@
-// Interfaz de Onda Libre.
+// Interfaz de Emisiones Pablokeo.
 import { API_BASES, MY_STATIONS, SHOW_LIMIT, buildSearchUrl, normalizeStation, CATEGORIES, createStore } from './lib.js';
 import { createPlayer } from './player.js';
 
@@ -202,7 +202,7 @@ function renderPlayer(state, station) {
   $('play-icon').setAttribute('d', playing ? ICON.pause : ICON.play);
   document.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', c.dataset.id === station?.id));
   if ('mediaSession' in navigator && station) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: station.name, artist: 'Onda Libre' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: station.name, artist: 'Emisiones Pablokeo' });
   }
 }
 
