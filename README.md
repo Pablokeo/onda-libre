@@ -2,6 +2,8 @@
 
 Radio en directo por internet: busca emisoras, guárdalas en favoritas, mira las últimas que escuchaste y programa el apagado.
 
+**Abrir la app:** https://pablokeo.github.io/pablokeo-radio/
+
 Las emisoras salen del directorio público y gratuito [Radio Browser](https://www.radio-browser.info/). La app no guarda audio ni datos tuyos fuera de tu dispositivo: las favoritas y las recientes se quedan en tu navegador.
 
 ## Emisoras en formato HLS
