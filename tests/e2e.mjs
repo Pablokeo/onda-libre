@@ -1,4 +1,4 @@
-// Prueba de extremo a extremo de Emisiones Pablokeo con la API y el audio simulados.
+// Prueba de extremo a extremo de Pablokeo Radio con la API y el audio simulados.
 // Uso: node tests/e2e.mjs [--shot ruta.png]
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -65,11 +65,11 @@ const cards = () => page.locator('#results .card');
 
 await page.goto(BASE);
 
-await check('nombre: Emisiones Pablokeo en título, cabecera y manifest', async () => {
-  assert.equal(await page.title(), 'Emisiones Pablokeo');
-  assert.equal(await page.locator('h1').textContent(), 'Emisiones Pablokeo');
+await check('nombre: Pablokeo Radio en título, cabecera y manifest', async () => {
+  assert.equal(await page.title(), 'Pablokeo Radio');
+  assert.equal(await page.locator('h1').textContent(), 'Pablokeo Radio');
   const m = JSON.parse(await readFile(join(ROOT, 'manifest.webmanifest'), 'utf8'));
-  assert.equal(m.name, 'Emisiones Pablokeo');
+  assert.equal(m.name, 'Pablokeo Radio');
   assert.ok(m.short_name.length <= 12, m.short_name);
 });
 

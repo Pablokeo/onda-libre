@@ -1,4 +1,4 @@
-// Lógica pura de Emisiones Pablokeo: sin DOM, probada con node --test.
+// Lógica pura de Pablokeo Radio: sin DOM, probada con node --test.
 
 // Servidores espejo del directorio Radio Browser, por orden de preferencia.
 export const API_BASES = [

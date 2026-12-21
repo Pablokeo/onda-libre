@@ -1,6 +1,6 @@
 {
-  "name": "Emisiones Pablokeo",
-  "short_name": "Emisiones",
+  "name": "Pablokeo Radio",
+  "short_name": "Pablokeo",
   "description": "Radio en directo por internet",
   "start_url": "./",
   "scope": "./",

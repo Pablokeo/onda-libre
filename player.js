@@ -1,4 +1,4 @@
-// Reproductor de Emisiones Pablokeo: envuelve un <audio> y el temporizador de apagado.
+// Reproductor de Pablokeo Radio: envuelve un <audio> y el temporizador de apagado.
 
 import { isHls } from './lib.js';
 
