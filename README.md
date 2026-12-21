@@ -1,1 +1,37 @@
-# onda-libre
+# Onda Libre
+
+Radio en directo por internet: busca emisoras, guárdalas en favoritas, mira las últimas que escuchaste y programa el apagado.
+
+Las emisoras salen del directorio público y gratuito [Radio Browser](https://www.radio-browser.info/). La app no guarda audio ni datos tuyos fuera de tu dispositivo: las favoritas y las recientes se quedan en tu navegador.
+
+## Probarla en tu ordenador
+
+Hace falta un pequeño servidor local; abrir `index.html` con doble clic no basta, porque el navegador bloquea parte de la app.
+
+1. Instala [Node.js](https://nodejs.org/) si no lo tienes.
+2. Abre una terminal en esta carpeta y ejecuta:
+   ```
+   npx serve .
+   ```
+3. Abre en el navegador la dirección que aparece (normalmente `http://localhost:3000`).
+
+## Tenerla en el móvil como una app (gratis, con GitHub Pages)
+
+1. Crea una cuenta en [github.com](https://github.com) si no tienes.
+2. Crea un repositorio nuevo, por ejemplo `onda-libre`, y sube todos los archivos de esta carpeta (botón **Add file → Upload files**).
+3. En el repositorio, ve a **Settings → Pages**, elige la rama `main` y la carpeta `/ (root)`, y guarda.
+4. En un minuto tendrás un enlace como `https://TU-USUARIO.github.io/onda-libre/`.
+5. Ábrelo en el móvil:
+   - **Android (Chrome):** menú ⋮ → **Instalar aplicación** o **Añadir a pantalla de inicio**.
+   - **iPhone (Safari):** botón Compartir → **Añadir a pantalla de inicio**.
+
+## Cosas a tener en cuenta
+
+- Solo aparecen emisoras que emiten por conexión segura (https); las que solo usan http no pueden sonar en navegadores modernos.
+- Si una emisora está caída, la app lo indica y puedes elegir otra.
+- Las favoritas no pasan solas de un dispositivo a otro.
+
+## Para desarrolladores
+
+- `npm test`: pruebas de la lógica (`lib.js`, `player.js`).
+- `node tests/e2e.mjs`: prueba completa en navegador con emisoras simuladas (necesita Playwright).

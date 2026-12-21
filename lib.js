@@ -1,0 +1,81 @@
+// Lógica pura de Onda Libre: sin DOM, probada con node --test.
+
+// Servidores espejo del directorio Radio Browser, por orden de preferencia.
+export const API_BASES = [
+  'https://de1.api.radio-browser.info/json',
+  'https://de2.api.radio-browser.info/json',
+  'https://fi1.api.radio-browser.info/json',
+  'https://all.api.radio-browser.info/json',
+];
+export const API_BASE = API_BASES[0];
+
+export const CATEGORIES = [
+  { id: 'noticias', label: 'Noticias', query: { tag: 'news' } },
+  { id: 'musica', label: 'Música', query: { tag: 'music' } },
+  { id: 'deportes', label: 'Deportes', query: { tag: 'sports' } },
+  { id: 'espana', label: 'España', query: { countrycode: 'ES' } },
+  { id: 'mundo', label: 'Mundo', query: { countrycode: '' } },
+];
+
+export function buildSearchUrl({ text = '', countrycode = 'ES', tag = '', limit = 40 } = {}, base = API_BASE) {
+  const p = new URLSearchParams();
+  if (text.trim()) p.set('name', text.trim());
+  if (countrycode) p.set('countrycode', countrycode);
+  if (tag) p.set('tag', tag);
+  p.set('hidebroken', 'true');
+  p.set('order', 'clickcount');
+  p.set('reverse', 'true');
+  p.set('limit', String(limit));
+  return `${base}/stations/search?${p}`;
+}
+
+const isHttps = (u) => typeof u === 'string' && u.startsWith('https://');
+
+export function normalizeStation(raw) {
+  if (!raw || !isHttps(raw.url_resolved)) return null;
+  return {
+    id: String(raw.stationuuid ?? raw.url_resolved),
+    name: String(raw.name ?? '').trim() || 'Emisora sin nombre',
+    url: raw.url_resolved,
+    favicon: isHttps(raw.favicon) ? raw.favicon : '',
+    country: String(raw.country ?? ''),
+    tags: String(raw.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
+    codec: String(raw.codec ?? ''),
+    bitrate: Number(raw.bitrate) || 0,
+  };
+}
+
+const KEYS = { fav: 'ondalibre.favoritas', rec: 'ondalibre.recientes' };
+const MAX_RECENTS = 10;
+
+export function createStore(storage) {
+  const read = (key) => {
+    try {
+      const v = JSON.parse(storage?.getItem(key) ?? '[]');
+      return Array.isArray(v) ? v : [];
+    } catch {
+      return [];
+    }
+  };
+  const write = (key, list) => {
+    try { storage?.setItem(key, JSON.stringify(list)); } catch { /* sin almacenamiento: seguimos en memoria */ }
+  };
+  let favs = read(KEYS.fav);
+  let recents = read(KEYS.rec);
+
+  return {
+    getFavorites: () => [...favs],
+    isFavorite: (id) => favs.some((s) => s.id === id),
+    toggleFavorite(station) {
+      const was = favs.some((s) => s.id === station.id);
+      favs = was ? favs.filter((s) => s.id !== station.id) : [station, ...favs];
+      write(KEYS.fav, favs);
+      return !was;
+    },
+    getRecents: () => [...recents],
+    pushRecent(station) {
+      recents = [station, ...recents.filter((s) => s.id !== station.id)].slice(0, MAX_RECENTS);
+      write(KEYS.rec, recents);
+    },
+  };
+}

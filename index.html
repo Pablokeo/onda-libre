@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onda Libre</title>
+<meta name="description" content="Onda Libre: escucha radio en directo por internet. Busca emisoras, guarda tus favoritas y programa el apagado.">
+<meta name="theme-color" content="#ff5a36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap brand">
+    <img src="icon.svg" alt="" width="40" height="40">
+    <h1>Onda Libre</h1>
+  </div>
+  <div class="wrap">
+    <form id="search" role="search">
+      <label for="q" class="sr">Buscar emisora</label>
+      <input id="q" type="search" placeholder="Busca una emisora por su nombre" autocomplete="off">
+      <button type="submit">Buscar</button>
+    </form>
+    <nav id="cats" class="chips" aria-label="Categorías"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="h-fav">
+    <h2 id="h-fav">Favoritas</h2>
+    <div id="favorites" class="row"></div>
+  </section>
+  <section aria-labelledby="h-rec" id="rec-section">
+    <h2 id="h-rec">Recientes</h2>
+    <div id="recents" class="row"></div>
+  </section>
+  <section aria-labelledby="h-res">
+    <h2 id="h-res">Emisoras</h2>
+    <div id="results" class="grid" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer class="bar" aria-label="Reproductor">
+  <div class="wrap bar-in">
+    <div class="now">
+      <div id="now-logo" class="logo" aria-hidden="true">♪</div>
+      <div class="now-txt">
+        <strong id="now-name">Elige una emisora</strong>
+        <span id="now-status">Toca cualquier emisora para escucharla</span>
+      </div>
+    </div>
+    <button id="play" class="play" aria-label="Reproducir" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M8 5v14l11-7z"/></svg>
+    </button>
+    <label class="vol"><span class="sr">Volumen</span>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="1">
+    </label>
+    <label class="sleep"><span class="sr">Apagar en</span>
+      <select id="sleep">
+        <option value="0">Sin temporizador</option>
+        <option value="15">Apagar en 15 min</option>
+        <option value="30">Apagar en 30 min</option>
+        <option value="60">Apagar en 60 min</option>
+      </select>
+    </label>
+  </div>
+  <audio id="audio" preload="none"></audio>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
