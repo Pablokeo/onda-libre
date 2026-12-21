@@ -85,8 +85,8 @@ function card(station) {
   star.onclick = () => { store.toggleFavorite(station); renderLists(); refreshStars(); };
 
   const hide = el('button', { className: 'hide', type: 'button', textContent: '🚫' });
-  hide.setAttribute('aria-label', `Ocultar ${station.name}`);
-  hide.title = 'Ocultar esta emisora';
+  hide.setAttribute('aria-label', `Eliminar ${station.name}`);
+  hide.title = 'Eliminar esta emisora';
   hide.onclick = () => { store.hide(station); renderAll(); };
 
   const c = el('div', { className: 'card' }, listen, star, hide);
@@ -98,19 +98,8 @@ function card(station) {
 let shown = [];
 function refreshStars() { renderResults(shown); }
 const visible = (list) => list.filter((s) => !store.isHidden(s.id));
-function renderAll() { renderLists(); renderResults(shown); renderHidden(); }
+function renderAll() { renderLists(); renderResults(shown); }
 
-function renderHidden() {
-  const list = store.getHidden();
-  $('hidden-box').hidden = !list.length;
-  $('hidden-box').querySelector('summary').textContent = `Emisoras ocultas (${list.length})`;
-  $('hidden-list').replaceChildren(...list.map((s) => {
-    const b = el('button', { type: 'button', textContent: 'Mostrar' });
-    b.setAttribute('aria-label', `Mostrar ${s.name}`);
-    b.onclick = () => { store.unhide(s.id); renderAll(); };
-    return el('li', {}, el('span', { textContent: s.name }), b);
-  }));
-}
 
 function renderResults(stations) {
   shown = stations;
@@ -223,5 +212,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 
 renderCats();
 renderLists();
-renderHidden();
 search(CATEGORIES.find((c) => c.id === activeCat).query);

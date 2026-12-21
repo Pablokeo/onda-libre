@@ -35,6 +35,7 @@ const STATIONS = [
   { stationuuid: 'u1', name: 'Radio Prueba Uno', countrycode: 'ES', language: 'spanish', url_resolved: 'https://stream.test/ok1', favicon: '', country: 'Spain', tags: 'news,talk', codec: 'MP3', bitrate: 128 },
   { stationuuid: 'u2', name: '<b>Test</b>', countrycode: 'ES', language: 'spanish', url_resolved: 'https://stream.test/ok2', favicon: '', country: 'Spain', tags: 'music', codec: 'MP3', bitrate: 128 },
   { stationuuid: 'u3', name: 'Radio Rota', countrycode: 'ES', language: 'spanish', url_resolved: 'https://stream.test/bad', favicon: '', country: 'Spain', tags: '', codec: 'MP3', bitrate: 64 },
+  { stationuuid: 'u6', name: 'Radio Para Quitar', countrycode: 'ES', language: 'spanish', url_resolved: 'https://stream.test/ok6', favicon: '', country: 'Spain', tags: '', codec: 'MP3', bitrate: 128 },
   { stationuuid: 'u5', name: 'Radio Anglesa', url_resolved: 'https://stream.test/ok5', favicon: '', country: 'Spain', countrycode: 'ES', language: 'english', tags: '', codec: 'MP3', bitrate: 128 },
   { stationuuid: 'u4', name: 'Radio Insegura', url_resolved: 'http://stream.test/http', favicon: '', country: 'Spain', tags: '', codec: 'MP3', bitrate: 64 },
 ];
@@ -79,9 +80,9 @@ await check('sin apartado Mis emisoras', async () => {
   assert.ok(!titles.includes('Mis emisoras'), titles.join(','));
 });
 
-await check('carga y muestra 3 tarjetas (descarta la http)', async () => {
+await check('carga y muestra 4 tarjetas (descarta la http)', async () => {
   await cards().first().waitFor({ timeout: 5000 });
-  assert.equal(await cards().count(), 3);
+  assert.equal(await cards().count(), 4);
 });
 
 await check('idioma: no muestra emisoras en otros idiomas', async () => {
@@ -101,19 +102,18 @@ await check('favorita: aparece en Favoritas y sobrevive a recarga', async () => 
   await page.locator('#favorites .card', { hasText: 'Radio Prueba Uno' }).waitFor({ timeout: 5000 });
 });
 
-await check('ocultar: desaparece de resultados y favoritas, y se puede recuperar', async () => {
-  await cards().filter({ hasText: 'Radio Prueba Uno' }).getByRole('button', { name: /^Ocultar/ }).click();
-  assert.equal(await cards().filter({ hasText: 'Radio Prueba Uno' }).count(), 0);
-  assert.equal(await page.locator('#favorites .card', { hasText: 'Radio Prueba Uno' }).count(), 0);
-  await page.locator('#hidden-box summary', { hasText: '(1)' }).waitFor({ timeout: 2000 });
+await check('eliminar: desaparece de resultados y favoritas, para siempre y sin apartado de ocultas', async () => {
+  const q = () => cards().filter({ hasText: 'Radio Para Quitar' });
+  await q().getByRole('button', { name: /favoritas/i }).click();
+  await page.locator('#favorites .card', { hasText: 'Radio Para Quitar' }).waitFor({ timeout: 3000 });
+  await q().getByRole('button', { name: 'Eliminar Radio Para Quitar' }).click();
+  assert.equal(await q().count(), 0);
+  assert.equal(await page.locator('#favorites .card', { hasText: 'Radio Para Quitar' }).count(), 0);
+  assert.equal(await page.locator('#hidden-box').count(), 0);
+  assert.equal(await page.getByText('Emisoras ocultas').count(), 0);
   await page.reload();
   await cards().first().waitFor({ timeout: 5000 });
-  assert.equal(await cards().filter({ hasText: 'Radio Prueba Uno' }).count(), 0);
-  await page.locator('#hidden-box summary').click();
-  await page.getByRole('button', { name: 'Mostrar Radio Prueba Uno' }).click();
-  await cards().filter({ hasText: 'Radio Prueba Uno' }).waitFor({ timeout: 3000 });
-  await page.locator('#favorites .card', { hasText: 'Radio Prueba Uno' }).waitFor({ timeout: 2000 });
-  assert.equal(await page.locator('#hidden-box').isHidden(), true);
+  assert.equal(await q().count(), 0);
 });
 
 await check('reproducir: la barra muestra la emisora y estado En directo', async () => {
@@ -153,7 +153,7 @@ await check('fallback: si el primer servidor cae, usa otro', async () => {
     : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(STATIONS) }));
   await page.reload();
   await cards().first().waitFor({ timeout: 8000 });
-  assert.equal(await cards().count(), 3);
+  assert.equal(await cards().count(), 3); // 'Radio Para Quitar' se eliminó antes y no vuelve
 });
 
 await check('buscador: no promete buscar por ciudad', async () => {

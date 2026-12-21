@@ -12,9 +12,9 @@ Algunas emisoras (como Onda Cero) emiten en formato HLS (`.m3u8`). Safari lo rep
 
 La app muestra solo emisoras en español: las marcadas en el directorio como español (en cualquiera de sus variantes) y las que no indican idioma pero son de España o de un país hispanohablante. Las marcadas en otros idiomas (catalán, inglés, euskera, gallego…) no aparecen. La regla está en `isSpanishStation`, en `lib.js`.
 
-## Ocultar emisoras
+## Eliminar emisoras
 
-Cada emisora tiene un botón 🚫 para ocultarla: deja de salir en búsquedas, categorías, Favoritas y Recientes. Abajo del todo, en "Emisoras ocultas", puedes volver a mostrarlas. Se guardan en tu dispositivo.
+Cada emisora tiene un botón 🚫 para eliminarla: deja de salir para siempre en búsquedas, categorías, Favoritas y Recientes. Se guarda en tu dispositivo.
 
 ## Probarla en tu ordenador
 
