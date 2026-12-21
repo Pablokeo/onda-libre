@@ -29,6 +29,40 @@ export function buildSearchUrl({ text = '', countrycode = 'ES', tag = '', limit 
   return `${base}/stations/search?${p}`;
 }
 
+// Emisoras fijas del usuario: salen siempre arriba, en cualquier dispositivo.
+// Datos del directorio Radio Browser (stationuuid = id).
+export const MY_STATIONS = [
+  {
+    id: 'f689bded-29d7-41f4-866d-55e0e18591db',
+    name: 'Onda Cero Madrid',
+    url: 'https://atres-live.ondacero.es/live/ondacero/bitrate_1.m3u8',
+    favicon: 'https://statics.atresmedia.com/ondacero/webapp/static/logotipo.svg',
+    country: 'Madrid',
+    tags: ['noticias', 'actualidad'],
+    codec: 'AAC',
+    bitrate: 128,
+  },
+  {
+    id: '040e5997-984b-4fd8-a758-2bb328daa4ed',
+    name: 'Canal Fiesta Radio',
+    url: 'https://rtva-live-radio.flumotion.com/rtva/cfr.mp3',
+    favicon: '',
+    country: 'Andalucía',
+    tags: ['música', 'Canal Sur'],
+    codec: 'MP3',
+    bitrate: 320,
+  },
+];
+
+// Listas de streaming HLS (.m3u8), que Chrome no siempre reproduce solo.
+export function isHls(url) {
+  try {
+    return new URL(url).pathname.toLowerCase().endsWith('.m3u8');
+  } catch {
+    return false;
+  }
+}
+
 const isHttps = (u) => typeof u === 'string' && u.startsWith('https://');
 
 export function normalizeStation(raw) {

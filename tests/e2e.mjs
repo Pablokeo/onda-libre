@@ -64,6 +64,13 @@ const cards = () => page.locator('#results .card');
 
 await page.goto(BASE);
 
+await check('Mis emisoras: Onda Cero Madrid y Canal Fiesta Radio arriba', async () => {
+  await page.locator('#mine .card', { hasText: 'Onda Cero Madrid' }).waitFor({ timeout: 5000 });
+  await page.locator('#mine .card', { hasText: 'Canal Fiesta Radio' }).waitFor({ timeout: 2000 });
+  const ids = await page.$$eval('main section', (els) => els.map((e) => e.querySelector('h2')?.textContent));
+  assert.equal(ids[0], 'Mis emisoras');
+});
+
 await check('carga y muestra 3 tarjetas (descarta la http)', async () => {
   await cards().first().waitFor({ timeout: 5000 });
   assert.equal(await cards().count(), 3);

@@ -89,3 +89,31 @@ test('setSleep(0) cancela el temporizador', () => {
   p.setSleep(15); p.setSleep(0);
   assert.equal(t.pending.size, 0);
 });
+
+test('hls: si el navegador no sabe HLS, usa attachHls y no pone src', async () => {
+  const a = fakeAudio(); a.canPlayType = () => '';
+  const seen = []; const handle = { destroyed: false, destroy() { this.destroyed = true; } };
+  const p = createPlayer(a, { attachHls: async (audio, url) => { seen.push(url); return handle; } });
+  await p.play({ id: 'h', name: 'H', url: 'https://s/live.m3u8' });
+  assert.deepEqual(seen, ['https://s/live.m3u8']);
+  assert.equal(a.src, '');
+  await p.play(st(2));
+  assert.equal(handle.destroyed, true);
+  assert.equal(a.src, 'https://s/2');
+});
+
+test('hls: si el navegador sabe HLS (Safari), pone src directo', async () => {
+  const a = fakeAudio(); a.canPlayType = () => 'maybe';
+  let used = false;
+  const p = createPlayer(a, { attachHls: async () => { used = true; return { destroy() {} }; } });
+  await p.play({ id: 'h', name: 'H', url: 'https://s/live.m3u8' });
+  assert.equal(used, false);
+  assert.equal(a.src, 'https://s/live.m3u8');
+});
+
+test('hls: si attachHls falla → estado error', async () => {
+  const a = fakeAudio(); a.canPlayType = () => ''; const states = [];
+  const p = createPlayer(a, { onState: (s) => states.push(s), attachHls: async () => { throw new Error('no hls'); } });
+  await p.play({ id: 'h', name: 'H', url: 'https://s/live.m3u8' });
+  assert.equal(states.at(-1), 'error');
+});

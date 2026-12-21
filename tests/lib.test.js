@@ -95,3 +95,20 @@ test('fallback: hay varios servidores y buildSearchUrl acepta uno concreto', asy
   const u = buildSearchUrl({ text: 'x' }, API_BASES[1]);
   assert.ok(u.startsWith(API_BASES[1] + '/stations/search?'));
 });
+
+test('MY_STATIONS: Onda Cero Madrid y Canal Fiesta Radio, válidas y https', async () => {
+  const { MY_STATIONS } = await import('../lib.js');
+  assert.deepEqual(MY_STATIONS.map(s => s.name), ['Onda Cero Madrid', 'Canal Fiesta Radio']);
+  for (const s of MY_STATIONS) {
+    assert.ok(s.id && s.url.startsWith('https://'), s.name);
+    assert.ok(Array.isArray(s.tags));
+    assert.ok(s.favicon === '' || s.favicon.startsWith('https://'));
+  }
+});
+
+test('isHls reconoce listas m3u8', async () => {
+  const { isHls } = await import('../lib.js');
+  assert.equal(isHls('https://x/live/bitrate_1.m3u8'), true);
+  assert.equal(isHls('https://x/a.m3u8?token=1'), true);
+  assert.equal(isHls('https://x/cfr.mp3'), false);
+});

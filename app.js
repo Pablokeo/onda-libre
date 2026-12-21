@@ -1,5 +1,5 @@
 // Interfaz de Onda Libre.
-import { API_BASES, buildSearchUrl, normalizeStation, CATEGORIES, createStore } from './lib.js';
+import { API_BASES, MY_STATIONS, buildSearchUrl, normalizeStation, CATEGORIES, createStore } from './lib.js';
 import { createPlayer } from './player.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,7 +21,37 @@ const STATUS = {
 };
 const ICON = { play: 'M8 5v14l11-7z', pause: 'M6 5h4v14H6zm8 0h4v14h-4z' };
 
-const player = createPlayer($('audio'), { onState: renderPlayer });
+// Reproductor de streams HLS (.m3u8) para navegadores sin soporte nativo.
+const HLS_SRC = 'https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js';
+let hlsLib = null;
+function loadHlsLib() {
+  hlsLib ??= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = HLS_SRC;
+    s.onload = () => (window.Hls ? resolve(window.Hls) : reject(new Error('hls.js no disponible')));
+    s.onerror = () => { hlsLib = null; reject(new Error('no se pudo cargar hls.js')); };
+    document.head.append(s);
+  });
+  return hlsLib;
+}
+async function attachHls(audio, url, onFatal) {
+  const Hls = await loadHlsLib();
+  if (!Hls.isSupported()) throw new Error('HLS no soportado');
+  const hls = new Hls();
+  await new Promise((resolve, reject) => {
+    hls.on(Hls.Events.MANIFEST_PARSED, resolve);
+    hls.on(Hls.Events.ERROR, (_e, data) => {
+      if (!data.fatal) return;
+      reject(new Error(data.details));
+      onFatal();
+    });
+    hls.loadSource(url);
+    hls.attachMedia(audio);
+  }).catch((e) => { hls.destroy(); throw e; });
+  return hls;
+}
+
+const player = createPlayer($('audio'), { onState: renderPlayer, attachHls });
 let lastQuery = {};
 let activeCat = 'espana';
 let controller = null;
@@ -74,6 +104,7 @@ function renderResults(stations) {
 }
 
 function renderLists() {
+  $('mine').replaceChildren(...MY_STATIONS.map(card));
   const favs = store.getFavorites();
   $('favorites').replaceChildren(...(favs.length ? favs.map(card)
     : [el('p', { className: 'hint', textContent: 'Toca ☆ en una emisora para guardarla aquí.' })]));

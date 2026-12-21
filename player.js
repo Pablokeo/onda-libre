@@ -1,6 +1,13 @@
 // Reproductor de Onda Libre: envuelve un <audio> y el temporizador de apagado.
 
-export function createPlayer(audio, { onState = () => {}, setTimeoutFn = setTimeout, clearTimeoutFn = clearTimeout } = {}) {
+import { isHls } from './lib.js';
+
+const HLS_TYPE = 'application/vnd.apple.mpegurl';
+
+// attachHls(audio, url) → Promise<{ destroy() }>: conecta un stream HLS al <audio>
+// en navegadores que no lo reproducen de forma nativa (Chrome, Firefox).
+export function createPlayer(audio, { onState = () => {}, setTimeoutFn = setTimeout, clearTimeoutFn = clearTimeout, attachHls = null } = {}) {
+  let hls = null;
   let station = null;
   let sleepId = null;
   const emit = (s) => onState(s, station);
@@ -22,7 +29,22 @@ export function createPlayer(audio, { onState = () => {}, setTimeoutFn = setTime
     current: () => station,
     async play(next) {
       station = next;
-      audio.src = next.url;
+      hls?.destroy();
+      hls = null;
+      const needsHelper = isHls(next.url) && !audio.canPlayType?.(HLS_TYPE) && attachHls;
+      if (needsHelper) {
+        audio.removeAttribute?.('src');
+        emit('loading');
+        try {
+          hls = await attachHls(audio, next.url, () => station === next && emit('error'));
+        } catch {
+          emit('error');
+          return;
+        }
+        if (station !== next) return;
+      } else {
+        audio.src = next.url;
+      }
       await start();
     },
     async toggle() {
